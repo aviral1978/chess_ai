@@ -1,5 +1,5 @@
 from chess_engine.chess_game import Chess_game
 
-difficulty = 4
-game = Chess_game(difficulty)
-print(game.auto_play_game())
+search_depth = 4
+chess_match = Chess_game(search_depth)
+print(chess_match.auto_play_game())

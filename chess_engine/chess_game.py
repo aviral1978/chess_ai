@@ -11,37 +11,37 @@ class Chess_game:
         self.winner = None
         self.turn = 1 # white, min player
         self.plies = plies #depth of looking, deeper the better but slower
-        self.counts = 0 #prevents inf loops
+        self.move_count = 0 #prevents inf loops
 
 
     def auto_play_game(self):
 
         while True:
-            self.counts += 1
+            self.move_count += 1
             if self.turn:
                 print("White Turn")
             else:
                 print("Black Turn")
             move = self.make_move()
-            if self.winner != None or not move or self.counts > 1000:
+            if self.winner != None or not move or self.move_count > 1000:
                 break
             self.board.push(move)
             if self.turn:
                 self.turn = 0
             else:
                 self.turn = 1
-            board_string = str(self.board)
-            temp_string = ''
+            board_display = str(self.board)
+            formatted_rows = ''
             number = 1
-            for i in range(len(board_string)):
-                if board_string[i] == '\n':
-                    temp_string = f"{temp_string} {str(number)}\n{str(number+1)} "
+            for i in range(len(board_display)):
+                if board_display[i] == '\n':
+                    formatted_rows = f"{formatted_rows} {str(number)}\n{str(number+1)} "
                     number += 1
                 else:
-                    temp_string = temp_string + board_string[i]
-            temp_string = f"1 {temp_string} 8"
-            board_string = f"  a b c d e f g h  \n{temp_string}\n  a b c d e f g h   \n{'='*20}"
-            print(board_string)
+                    formatted_rows = formatted_rows + board_display[i]
+            formatted_rows = f"1 {formatted_rows} 8"
+            board_display = f"  a b c d e f g h  \n{formatted_rows}\n  a b c d e f g h   \n{'='*20}"
+            print(board_display)
 
         
         return self.winner
@@ -83,21 +83,21 @@ class Chess_game:
             return 0, None
         if self.board.is_insufficient_material():
             return 0, None
-        best : int = float('inf')
-        final_move = None
+        best_score : int = float('inf')
+        best_move = None
         # get all legal moves and search to find best one for min player
         legal_moves = self.board.legal_moves
         for move in legal_moves:
             self.board.push(move)
             value = self.max_value(plies-1, alpha, beta)[0]
             self.board.pop()
-            if value < best:
-                best = value
+            if value < best_score:
+                best_score = value
                 beta = min(beta, value)
-                final_move = move
+                best_move = move
             if value <= alpha:
-                return value, final_move
-        return best, final_move
+                return value, best_move
+        return best_score, best_move
     
     
     def max_value(self, plies : int, alpha : int, beta : int):
@@ -109,21 +109,21 @@ class Chess_game:
             return 0, None
         if self.board.is_insufficient_material():
             return 0, None
-        best : int = float('-inf')
-        final_move = None
+        best_score : int = float('-inf')
+        best_move = None
         # get all legal moves and search to find best one for max player
         legal_moves = self.board.legal_moves
         for move in legal_moves:
             self.board.push(move)
             value = self.min_value(plies-1, alpha, beta)[0]
             self.board.pop()
-            if value > best:
-                best = value
+            if value > best_score:
+                best_score = value
                 alpha = max(alpha, value)
-                final_move = move
+                best_move = move
             if value >= beta:
-                return value, final_move
-        return best, final_move
+                return value, best_move
+        return best_score, best_move
     
 
 
@@ -140,7 +140,7 @@ class Chess_game:
                 return 0
         if self.board.is_insufficient_material():
                 return 0
-        counts = {'num_wp':len(self.board.pieces(chess.PAWN, chess.WHITE)),
+        piece_counts = {'num_wp':len(self.board.pieces(chess.PAWN, chess.WHITE)),
         'num_bp':len(self.board.pieces(chess.PAWN, chess.BLACK)),
         'num_wn':len(self.board.pieces(chess.KNIGHT, chess.WHITE)),
         'num_bn':len(self.board.pieces(chess.KNIGHT, chess.BLACK)),
@@ -153,11 +153,11 @@ class Chess_game:
         'num_bk':len(self.board.pieces(chess.KING, chess.BLACK)),
         'num_wk':len(self.board.pieces(chess.KING, chess.WHITE))}
         piece_score = 0
-        for key in counts:
+        for key in piece_counts:
             multiplier = 1
             if key[-2] == 'w':
                 multiplier = -1
-            piece_score += individual_piece_values[key[-1]]*counts[key]*multiplier
+            piece_score += individual_piece_values[key[-1]]*piece_counts[key]*multiplier
         
         pst_score = 0
         pst_score += -sum([pawntable[i] for i in self.board.pieces(chess.PAWN, chess.WHITE)]) + sum([pawntable[chess.square_mirror(i)]for i in self.board.pieces(chess.PAWN, chess.BLACK)])

@@ -7,39 +7,39 @@ import chess.svg
 from chess_engine.chess_game import Chess_game
 
 game = Chess_game(4)
-game_over = False
-message = ''
+is_game_over = False
+status_message = ''
 
 
 app = Flask(__name__)
 # Front Page of the Flask Web Page
 @app.route("/")
 def main():
-    global count, game, message, game_over
+    global game, status_message, is_game_over
     if game.winner != None:
-        game_over = True
-        message = game.winner
+        is_game_over = True
+        status_message = game.winner
     try:
-        if game.turn and (not game_over):
+        if game.turn and (not is_game_over):
             move = game.make_move()
             game.board.push(move)
-            message = "Human Turn"
+            status_message = "Human Turn"
             game.turn = 0
     except Exception as e:
         print(f"crashed in AI turn with exception {e}")
     if game.winner != None:
-        game_over = True
-        message = game.winner
+        is_game_over = True
+        status_message = game.winner
 
-    ret = '<html><head>'
-    ret += '<style>input {font-size: 20px; } button { font-size: 20px; }</style>'
-    ret += '</head><body>'
-    ret += f'<p></a>{message}<a></p>'
-    ret += '<img width=510 height=510 src="/board.svg?%f"></img></br></br>' % time.time()
-    ret += '<form action="/game/" method="post"><button name="New Game" type="submit">New Game</button></form>'
-    ret += '<form action="/undo/" method="post"><button name="Undo" type="submit">Undo Last Move</button></form>'
-    ret += '<form action="/move/"><input type="submit" value="Make Human Move:"><input name="move" type="text"></input></form>'
-    return ret
+    html_output = '<html><head>'
+    html_output += '<style>input {font-size: 20px; } button { font-size: 20px; }</style>'
+    html_output += '</head><body>'
+    html_output += f'<p></a>{status_message}<a></p>'
+    html_output += '<img width=510 height=510 src="/board.svg?%f"></img></br></br>' % time.time()
+    html_output += '<form action="/game/" method="post"><button name="New Game" type="submit">New Game</button></form>'
+    html_output += '<form action="/undo/" method="post"><button name="Undo" type="submit">Undo Last Move</button></form>'
+    html_output += '<form action="/move/"><input type="submit" value="Make Human Move:"><input name="move" type="text"></input></form>'
+    return html_output
 
 # Display Board
 @app.route("/board.svg/")
@@ -51,16 +51,16 @@ def board():
 @app.route("/move/")
 def move():
     print("ji")
-    global message
+    global status_message
     try:
-        if (not game.turn) and (not game_over):
+        if (not game.turn) and (not is_game_over):
             move = request.args.get('move', default="")
             game.board.push_san(move)
             game.turn = 1
-            message = "AI Turn"
+            status_message = "AI Turn"
     except Exception:
         traceback.print_exc()
-        message = "Illegal Move"
+        status_message = "Illegal Move"
     return main()
 
 
@@ -93,7 +93,7 @@ def undo():
     return main()
 
 if __name__ == '__main__':
-    server = "127.0.0.1"
-    port_num = 5001
-    webbrowser.open(f"http://{server}:{str(port_num)}/")
-    app.run(host=server, port = port_num)
+    host_addr = "127.0.0.1"
+    port = 5001
+    webbrowser.open(f"http://{host_addr}:{str(port)}/")
+    app.run(host=host_addr, port = port)
